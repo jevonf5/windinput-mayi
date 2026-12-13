@@ -73,7 +73,12 @@ mod tests {
             "轮转后行数应低于帽, got {}",
             lines.len()
         );
-        assert!(lines.last().unwrap().contains(&format!("word{}", CAP_LINES + 9)));
+        assert!(
+            lines
+                .last()
+                .unwrap()
+                .contains(&format!("word{}", CAP_LINES + 9))
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -84,7 +89,11 @@ mod tests {
         let mut tap = CommitTap::new(dir.join("tap.jsonl"));
         tap.append("he said \"hello\"", 1);
         let line = std::fs::read_to_string(tap.path()).unwrap();
-        assert!(line.contains("\\\"hello\\\""), "quotes should be escaped, got {}", line);
+        assert!(
+            line.contains("\\\"hello\\\""),
+            "quotes should be escaped, got {}",
+            line
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 }
