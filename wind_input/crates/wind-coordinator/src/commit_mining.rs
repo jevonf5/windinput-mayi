@@ -146,8 +146,8 @@ mod tests {
     fn punct_skipped() {
         let mut m = CommitMiner::new();
         for i in 0..6 {
-            m.on_commit("弘", 100 + i as u64 * 1);
-            m.on_commit("？", 101 + i as u64 * 1);
+            m.on_commit("弘", 100 + i as u64);
+            m.on_commit("？", 101 + i as u64);
         }
         assert!(!m.counters_snapshot().keys().any(|k| k.contains('？')));
     }
