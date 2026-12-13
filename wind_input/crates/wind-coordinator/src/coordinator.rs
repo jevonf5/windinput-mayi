@@ -3060,6 +3060,18 @@ impl Coordinator {
             .clone()
     }
 
+    /// ai_bridge slice-1: 懒初始化 tap(data_dir 解析同 4251 惯例); 抽 helper 消嵌套 if lint。
+    fn init_ai_tap(&self, slot: &mut Option<crate::ai_tap::CommitTap>) {
+        if let Some(dir) = self
+            .compat_dirs
+            .0
+            .clone()
+            .or_else(wind_config::Config::data_dir)
+        {
+            *slot = Some(crate::ai_tap::CommitTap::new(dir.join("ai_commit_tap.jsonl")));
+        }
+    }
+
     pub(crate) fn recent_commits_snapshot(&self) -> Vec<String> {
         self.recent_commits
             .lock()
