@@ -3068,7 +3068,9 @@ impl Coordinator {
             .clone()
             .or_else(wind_config::Config::data_dir)
         {
-            *slot = Some(crate::ai_tap::CommitTap::new(dir.join("ai_commit_tap.jsonl")));
+            *slot = Some(crate::ai_tap::CommitTap::new(
+                dir.join("ai_commit_tap.jsonl"),
+            ));
         }
     }
 
