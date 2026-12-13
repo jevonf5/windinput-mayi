@@ -97,3 +97,5 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 }
+
+// 注记(2026-12-13): wind-store external_edit 测试 CI runner 偶发 flake(本地 24/24 过), 重验用。
