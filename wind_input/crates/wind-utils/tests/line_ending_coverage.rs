@@ -18,6 +18,11 @@ use std::path::{Path, PathBuf};
 /// 加条目之前先问：这个文件按行解析的是不是用户能拿到、能编辑、能从别的系统
 /// 搬过来的文本？是的话就该修，不是加白名单。
 const ALLOWED: &[(&str, &str)] = &[
+    // ---- fork 新增: core 自写 tap 日志 ----
+    (
+        "crates/wind-coordinator/src/ai_tap.rs",
+        "rotate() 回读 ai_bridge tap 日志: core 自写(writeln! 恒 LF), 无用户可编辑面, 不需 normalize_input",
+    ),
     // ---- 数据同步：学习数据通道 ----
     (
         "apps/sync/src/learn_round.rs",
