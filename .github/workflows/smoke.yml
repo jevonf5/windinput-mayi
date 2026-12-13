@@ -1,0 +1,15 @@
+name: smoke
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo check (workspace, MSVC)
+        working-directory: wind_input
+        run: cargo check --workspace
+      - name: cargo fmt check
+        working-directory: wind_input
+        run: cargo fmt --check
