@@ -500,7 +500,12 @@ impl Coordinator {
                 .lock()
                 .unwrap_or_else(|e| e.into_inner());
             if slot.is_none() {
-                if let Some(dir) = self.compat_dirs.0.clone().or_else(Config::data_dir) {
+                if let Some(dir) = self
+                    .compat_dirs
+                    .0
+                    .clone()
+                    .or_else(wind_config::Config::data_dir)
+                {
                     *slot = Some(crate::ai_tap::CommitTap::new(dir.join("ai_commit_tap.jsonl")));
                 }
             }

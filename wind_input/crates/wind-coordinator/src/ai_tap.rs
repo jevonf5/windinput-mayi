@@ -23,10 +23,7 @@ impl CommitTap {
 
     /// 追加一条 commit 事件; fail-open: IO 错误全吞, 永不阻塞提交路径。
     pub fn append(&mut self, text: &str, ts: u64) {
-        let line = match serde_json::json!({ "ts": ts, "text": text }).to_string() {
-            Ok(s) => s,
-            Err(_) => return,
-        };
+        let line = serde_json::json!({ "ts": ts, "text": text }).to_string();
         if self.lines >= CAP_LINES && self.rotate().is_err() {
             return;
         }
