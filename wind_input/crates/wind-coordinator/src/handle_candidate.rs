@@ -477,6 +477,22 @@ impl Coordinator {
             h.truncate(16);
         }
         drop(h);
+        // M1b: 喂挖掘漏斗（与 recent_commits 同隐私守卫：learning_suspended 已在上游 return）。
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let fresh = self
+            .miner
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .on_commit(text, ts);
+        if !fresh.is_empty() {
+            self.mined_pending
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .extend(fresh);
+        }
         // 两条队列同长度地推进：`recent_shown_snapshot` 靠条数对齐判断是否可信。
         let shown = match shown {
             Some(t) => t.to_string(),

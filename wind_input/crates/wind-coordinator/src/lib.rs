@@ -40,6 +40,7 @@ pub mod handle_addword;
 pub mod handle_assoc;
 pub mod handle_aux_code;
 pub mod handle_candidate;
+mod commit_mining;
 #[cfg(test)]
 mod handle_candidate_esc_undo_tests;
 pub mod handle_charset;

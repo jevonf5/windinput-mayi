@@ -1763,6 +1763,10 @@ pub struct Coordinator {
     /// 与 `recent_commits` 逐条对齐的「实际上屏形态」（简繁转换后）。`recent_commits` 记转换前
     /// 的简体，供重复上屏 / 加词 / 联想再过一次转换；命令栏 `last(n)` 要的是屏幕上那个字，读这份。
     pub(crate) recent_shown: Mutex<std::collections::VecDeque<String>>,
+    /// M1b 挖掘：上屏流 ngram 计数器（commit_mining.rs），与 recent_commits 同漏斗喂入。
+    pub(crate) miner: Mutex<crate::commit_mining::CommitMiner>,
+    /// M1b 晋升候选词清单（审阅门在 8.30 侧 mined_review；此处只积不入词库）。
+    pub(crate) mined_pending: Mutex<Vec<String>>,
     /// 简繁方向的无锁镜像（0 无 / 1 简入繁出 / 2 繁入简出），随 `State` 里两个开关同步写。
     /// 上屏历史在持 state 锁的出口里记账，不能回头再取 state 锁判方向。
     pub(crate) conv_dir_mirror: std::sync::atomic::AtomicU8,
@@ -2920,6 +2924,8 @@ impl Coordinator {
             self_weak: std::sync::OnceLock::new(),
             recent_commits: Mutex::new(std::collections::VecDeque::new()),
             recent_shown: Mutex::new(std::collections::VecDeque::new()),
+            miner: Mutex::new(crate::commit_mining::CommitMiner::new()),
+            mined_pending: Mutex::new(Vec::new()),
             conv_dir_mirror: std::sync::atomic::AtomicU8::new(Self::conv_dir_code(
                 conv_s2t, conv_t2s,
             )),
@@ -3042,6 +3048,15 @@ impl Coordinator {
     }
 
     /// 上屏历史快照（index 0 = 最近）。供命令栏 `last(n)` 读取。
+    /// M1b：挖掘晋升候选清单（审计/同步快照；持久化后由调用方清空）。
+    #[allow(dead_code)]
+    pub(crate) fn mined_pending_snapshot(&self) -> Vec<String> {
+        self.mined_pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
     pub(crate) fn recent_commits_snapshot(&self) -> Vec<String> {
         self.recent_commits
             .lock()
