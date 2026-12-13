@@ -493,6 +493,21 @@ impl Coordinator {
                 .unwrap_or_else(|e| e.into_inner())
                 .extend(fresh);
         }
+        // ai_bridge slice-1: 文件 tap(AI 侧被动拉; 懒初始化 data_dir; fail-open)。
+        {
+            let mut slot = self
+                .ai_tap
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            if slot.is_none() {
+                if let Some(dir) = self.compat_dirs.0.clone().or_else(Config::data_dir) {
+                    *slot = Some(crate::ai_tap::CommitTap::new(dir.join("ai_commit_tap.jsonl")));
+                }
+            }
+            if let Some(tap) = slot.as_mut() {
+                tap.append(text, ts);
+            }
+        }
         // 两条队列同长度地推进：`recent_shown_snapshot` 靠条数对齐判断是否可信。
         let shown = match shown {
             Some(t) => t.to_string(),

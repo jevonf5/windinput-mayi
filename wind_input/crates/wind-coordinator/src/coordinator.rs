@@ -1767,6 +1767,8 @@ pub struct Coordinator {
     pub(crate) miner: Mutex<crate::commit_mining::CommitMiner>,
     /// M1b 晋升候选词清单（审阅门在 8.30 侧 mined_review；此处只积不入词库）。
     pub(crate) mined_pending: Mutex<Vec<String>>,
+    /// ai_bridge slice-1: 文件 tap(懒初始化, data_dir 解析同 4251 惯例)。
+    pub(crate) ai_tap: Mutex<Option<crate::ai_tap::CommitTap>>,
     /// 简繁方向的无锁镜像（0 无 / 1 简入繁出 / 2 繁入简出），随 `State` 里两个开关同步写。
     /// 上屏历史在持 state 锁的出口里记账，不能回头再取 state 锁判方向。
     pub(crate) conv_dir_mirror: std::sync::atomic::AtomicU8,
@@ -2926,6 +2928,7 @@ impl Coordinator {
             recent_shown: Mutex::new(std::collections::VecDeque::new()),
             miner: Mutex::new(crate::commit_mining::CommitMiner::new()),
             mined_pending: Mutex::new(Vec::new()),
+            ai_tap: Mutex::new(None),
             conv_dir_mirror: std::sync::atomic::AtomicU8::new(Self::conv_dir_code(
                 conv_s2t, conv_t2s,
             )),
