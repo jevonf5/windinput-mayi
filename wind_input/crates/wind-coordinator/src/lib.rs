@@ -16,9 +16,9 @@ pub(crate) mod comment_switch;
 #[cfg(all(unix, not(target_os = "android")))]
 pub mod exit_signal;
 /// 设置页预览行的模板样例求值（`comment` 本身不对外，只开放这一块）。
-    pub use comment::preview as template_preview;
-    mod commit_mining;
-    pub(crate) mod config_bundle;
+pub use comment::preview as template_preview;
+mod commit_mining;
+pub(crate) mod config_bundle;
 pub(crate) mod construct;
 pub mod coordinator;
 pub(crate) mod data_needs;
@@ -40,9 +40,9 @@ mod freq_learn_tests;
 pub mod handle_addword;
 pub mod handle_assoc;
 pub mod handle_aux_code;
-    pub mod handle_candidate;
-    #[cfg(test)]
-    mod handle_candidate_esc_undo_tests;
+pub mod handle_candidate;
+#[cfg(test)]
+mod handle_candidate_esc_undo_tests;
 pub mod handle_charset;
 pub mod handle_cmdbar;
 #[cfg(ext_presenter)]
