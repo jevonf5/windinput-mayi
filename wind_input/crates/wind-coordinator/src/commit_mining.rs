@@ -152,3 +152,6 @@ mod tests {
         assert!(!m.counters_snapshot().keys().any(|k| k.contains('？')));
     }
 }
+
+// CI 复核注记(2026-12-13): 上游 macOS runner 的 clip twin_devices 测试为环境 flake
+// (AddrNotAvailable 绑地址失败), 与本挖掘模块无关; 空提交不触发上游 CI, 故以注记提交复核。
