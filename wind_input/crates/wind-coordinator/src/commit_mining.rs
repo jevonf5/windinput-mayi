@@ -81,16 +81,19 @@ impl CommitMiner {
     }
 
     /// 计数快照（审计/pending 落盘用）。
+    #[allow(dead_code)]
     pub fn counters_snapshot(&self) -> &HashMap<String, u32> {
         &self.counters
     }
 
     /// 累计晋升清单（去重由调用方负责）。
+    #[allow(dead_code)]
     pub fn promoted(&self) -> &[String] {
         &self.promoted
     }
 
     /// 调用方持久化晋升清单后取走清空。
+    #[allow(dead_code)]
     pub fn take_promoted(&mut self) -> Vec<String> {
         std::mem::take(&mut self.promoted)
     }
