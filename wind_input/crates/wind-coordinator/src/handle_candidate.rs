@@ -497,7 +497,7 @@ impl Coordinator {
         {
             let mut slot = self.ai_tap.lock().unwrap_or_else(|e| e.into_inner());
             if slot.is_none() {
-                self.init_ai_tap(&mut *slot);
+                self.init_ai_tap(&mut slot);
             }
             if let Some(tap) = slot.as_mut() {
                 tap.append(text, ts);
