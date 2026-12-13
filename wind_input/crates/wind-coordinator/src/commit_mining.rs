@@ -108,7 +108,11 @@ mod tests {
         for (i, w) in ["弘", "信"].iter().enumerate().cycle().take(6) {
             last = m.on_commit(w, 100 + i as u64);
         }
-        assert!(last.contains(&"弘信".to_string()), "第6次喂应晋升 弘信, got {:?}", last);
+        assert!(
+            last.contains(&"弘信".to_string()),
+            "第6次喂应晋升 弘信, got {:?}",
+            last
+        );
         assert_eq!(m.counters_snapshot().get("弘信"), Some(&3));
     }
 
