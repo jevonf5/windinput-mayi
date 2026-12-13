@@ -3061,7 +3061,7 @@ impl Coordinator {
     }
 
     /// ai_bridge slice-1: 懒初始化 tap(data_dir 解析同 4251 惯例); 抽 helper 消嵌套 if lint。
-    fn init_ai_tap(&self, slot: &mut Option<crate::ai_tap::CommitTap>) {
+    pub(crate) fn init_ai_tap(&self, slot: &mut Option<crate::ai_tap::CommitTap>) {
         if let Some(dir) = self
             .compat_dirs
             .0
