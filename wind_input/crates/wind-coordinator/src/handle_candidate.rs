@@ -491,16 +491,28 @@ impl Coordinator {
             self.mined_pending
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
-                .extend(fresh);
+                .extend(fresh.iter().cloned());
         }
         // ai_bridge slice-1: 文件 tap(AI 侧被动拉; 懒初始化 data_dir; fail-open)。
         {
             let mut slot = self.ai_tap.lock().unwrap_or_else(|e| e.into_inner());
             if slot.is_none() {
-                self.init_ai_tap(&mut slot);
+                self.init_tap_slot(&mut slot, "ai_commit_tap.jsonl");
             }
             if let Some(tap) = slot.as_mut() {
                 tap.append(text, ts);
+            }
+        }
+        // M1b slice-2: 晋升词持久化(文件 sink, 重启不丢; 晋升稀少无轮转)。
+        {
+            let mut slot = self.ai_mined.lock().unwrap_or_else(|e| e.into_inner());
+            if slot.is_none() {
+                self.init_tap_slot(&mut slot, "ai_mined_pending.jsonl");
+            }
+            if let Some(sink) = slot.as_mut() {
+                for w in &fresh {
+                    sink.append(w, ts);
+                }
             }
         }
         // 两条队列同长度地推进：`recent_shown_snapshot` 靠条数对齐判断是否可信。

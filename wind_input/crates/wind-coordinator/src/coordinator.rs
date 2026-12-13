@@ -1769,6 +1769,8 @@ pub struct Coordinator {
     pub(crate) mined_pending: Mutex<Vec<String>>,
     /// ai_bridge slice-1: 文件 tap(懒初始化, data_dir 解析同 4251 惯例)。
     pub(crate) ai_tap: Mutex<Option<crate::ai_tap::CommitTap>>,
+    /// M1b slice-2: 晋升词持久化 sink(复用 CommitTap 写器, 文件 ai_mined_pending.jsonl)。
+    pub(crate) ai_mined: Mutex<Option<crate::ai_tap::CommitTap>>,
     /// 简繁方向的无锁镜像（0 无 / 1 简入繁出 / 2 繁入简出），随 `State` 里两个开关同步写。
     /// 上屏历史在持 state 锁的出口里记账，不能回头再取 state 锁判方向。
     pub(crate) conv_dir_mirror: std::sync::atomic::AtomicU8,
@@ -2929,6 +2931,7 @@ impl Coordinator {
             miner: Mutex::new(crate::commit_mining::CommitMiner::new()),
             mined_pending: Mutex::new(Vec::new()),
             ai_tap: Mutex::new(None),
+            ai_mined: Mutex::new(None),
             conv_dir_mirror: std::sync::atomic::AtomicU8::new(Self::conv_dir_code(
                 conv_s2t, conv_t2s,
             )),
@@ -3060,17 +3063,15 @@ impl Coordinator {
             .clone()
     }
 
-    /// ai_bridge slice-1: 懒初始化 tap(data_dir 解析同 4251 惯例); 抽 helper 消嵌套 if lint。
-    pub(crate) fn init_ai_tap(&self, slot: &mut Option<crate::ai_tap::CommitTap>) {
+    /// ai_bridge/M1b: 懒初始化 tap sink(data_dir 解析同 4251 惯例); 抽 helper 消嵌套 if lint。
+    pub(crate) fn init_tap_slot(&self, slot: &mut Option<crate::ai_tap::CommitTap>, file: &str) {
         if let Some(dir) = self
             .compat_dirs
             .0
             .clone()
             .or_else(wind_config::Config::data_dir)
         {
-            *slot = Some(crate::ai_tap::CommitTap::new(
-                dir.join("ai_commit_tap.jsonl"),
-            ));
+            *slot = Some(crate::ai_tap::CommitTap::new(dir.join(file)));
         }
     }
 
